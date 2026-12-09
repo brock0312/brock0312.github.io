@@ -13,12 +13,24 @@ const U={
       cipSteps:[["以 FAO 產量標出 16 個主要產國","點國家：各作物產量與年變動","再連到價格與機會分數"],
         ["糧食衝擊指數與四個因子讀數","1990 年至今走勢","XGBoost 預警：180 天衝擊機率＋SHAP 歸因"],
         ["套用聖嬰（2023 量級）情境","指數 64.6 → 71.8","投資標的分數與作物歷史條件報酬一起重算"]],
+      pb:{crawling:["第一個 Python 爬蟲專案","依開演時段篩選電影場次","依滿意度排行（滿分五顆星）","demo 為示範資料"],
+        "Big Data Group":["事件研究：股價漲跌對照當日新聞","標出上漲與下跌事件","找出有效均線交叉（週線、月線）","demo 為示範資料"],
+        "KNN from scratch":["只用基本函式實作 KNN","以歌曲聲音特徵預測發行年份","k = 55 時誤差最低：10.06 年","未標準化特徵誤差高約 0.5 年"],
+        "Linear regression":["預測社群貼文互動人數","比較 OLS、Ridge、Lasso","最佳：全部特徵標準化的 Ridge（α = 100）","y 去平均對結果沒有影響"],
+        "L2 logistic":["手刻 L2 邏輯迴歸，預測收入等級","格點調參：連續特徵 λ₁ × 二元特徵 λ₂","調參集差異不到 0.3 個百分點","測試集上與 sklearn 結果相同"],
+        "solana-token-analysis":["串接 Arkham Intelligence API","依部署錢包年齡計分","逐層追蹤上游錢包","風險分數分低、中、高"],
+        "Taiwan housing bubble":["兩種方法、多項因子監測房市泡沫","TPSI 房市壓力指數：安全／警戒／泡沫","因子含房貸利率、租金回報率、M2、地緣風險","可切換 2025 現況與壓力測試"],
+        TimePulse:["團隊工時與 OKR 洞察平台","以「專案 → 任務」計時，也能手動補登","OKR 送主管審核，達成率自動上捲","人力成本依工時攤分，對上 OKR 達成率"],
+        Logos:["56 課、25 模組、5 個階段","對錯由確定性邏輯引擎裁定","AI 只負責解釋與出題","模組依先修關係連成學習路線"],
+        "altcoin-monitor":["21 項特徵加權評分，選出觀察清單","8 組特徵，缺資料的組別自動重分配權重","盤中量價突破發出警報","幣安日 K 線建立暴漲事件資料集，驗證召回率"],
+        "civic-lens":["選擇縣市與行政區","查看 2026 候選人與現任民代的問政紀錄","全國 22 縣市","每筆附官方出處"],
+        Chainwise:["非營利教學網站","主題：鏈上詐騙鑑識","中英雙語"]},
       mS:["先想流程：定義框架與目標","規劃分工、檢核與知識回流","持續優化開發流程"],
       ha:["每個專案：派工模板＋卡關／完成檢核表","模型不得自行放寬權限"]},
     span:"開發期間",figT:"開發時間軸 · 每點一個專案",field:"除錯模式",
     cap:["點＝專案，依時代分段排列","A 線上／B 示範／C 導覽","點越大 commits 越多；空心＝無紀錄","AI 段的五個角色＝派工路由（示意）"],
     obsT:"專案紀錄",src:"來源",date:"日期取自 repo 建立日，技術棧取自本機 repo",
-    fao:"產量資料：FAO",pub:"公開資料：FRED、Treasury、SEC",demo:"互動示範",shots:"實際畫面",mrAll:"展開全部 18 個指標",
+    fao:"產量資料：FAO",ds:{"solana-token-analysis":"資料：Arkham Intelligence API","altcoin-monitor":"資料：幣安日 K 線","civic-lens":"資料：官方出處"},pub:"公開資料：FRED、Treasury、SEC",demo:"互動示範",shots:"實際畫面",mrAll:"展開全部 18 個指標",
     routing:"派工路由（示意）",rain:"降水",rainA:"降水：雨量 {n}/5",rainOff:"已依「減少動態」設定停用降雨",pondL:"專案泡泡：每個泡泡一個專案。Tab 選取，Enter 前往；點水面加一滴雨",stack:"技術",shotN:"畫面"},
   en:{skip:"Skip to content",brand:"Dev log",lang:"中文",langA:"中文：切換為中文",theme:{dark:"Dark",light:"Light"},themeA:{dark:"Dark theme",light:"Light theme"},
     bul:{obsS:["All 15 entries, in date order: hand-written era → AI-native","Each with an interactive demo or real screens"],
@@ -29,12 +41,24 @@ const U={
       cipSteps:[["16 major producers mapped from FAO output","Pick a country: crop output and year-on-year change","Then jump to prices and opportunity scores"],
         ["Food shock index and its four factor readings","History since 1990","XGBoost early warning: 180-day shock probability + SHAP attribution"],
         ["Applies an El Niño (2023-scale) scenario","Index 64.6 → 71.8","Re-scores assets and crops' historical conditional returns"]],
+      pb:{crawling:["First Python scraping project","Filter showtimes by start time","Rank films by audience rating (out of 5)","Demo uses demo data"],
+        "Big Data Group":["Event study: stock moves vs same-day news","Flags up and down events","Finds valid MA crosses (5- and 20-day)","Demo uses demo data"],
+        "KNN from scratch":["KNN built from plain functions","Predicts song release year from audio features","Lowest error at k = 55: 10.06 years","Unscaled features: about half a year worse"],
+        "Linear regression":["Predicts social post engagement","Compares OLS, ridge and lasso","Best: ridge with every feature scaled (α = 100)","De-meaning y changed nothing"],
+        "L2 logistic":["Hand-built L2 logistic regression for income level","Grid search: continuous λ₁ × binary λ₂","Tuning-set spread under 0.3 points","Same test score as sklearn"],
+        "solana-token-analysis":["Uses the Arkham Intelligence API","Scores the deployer wallet's age","Traces funder wallets hop by hop","Risk score: low, medium or high"],
+        "Taiwan housing bubble":["Two approaches, many factors, one bubble gauge","TPSI housing stress index: safe / warning / bubble","Factors include mortgage rate, rental yield, M2 and geopolitical risk","Switch between the 2025 baseline and a stress test"],
+        TimePulse:["Team time and OKR insight","Time tracked by project → task, or added by hand","OKRs go to a manager for approval; progress rolls up","Labour cost allocated by hours, set against OKR progress"],
+        Logos:["56 lessons, 25 modules, 5 stages","A deterministic engine grades answers","AI only explains and sets questions","Modules link into a path by prerequisite"],
+        "altcoin-monitor":["21 weighted features rank a watchlist","8 feature groups; missing groups have their weight redistributed","Intraday volume-price breakouts trigger alerts","Explosion events from Binance daily candles, ground truth for recall"],
+        "civic-lens":["Pick a county and district","2026 candidates and what sitting representatives did","22 counties","Every record sourced"],
+        Chainwise:["Non-commercial teaching site","Topic: on-chain scam forensics","In English and Chinese"]},
       mS:["Process first: define the framework and goals","Plan roles, checks and knowledge flow-back","Keep refining the workflow"],
       ha:["Every repo: task templates + blocker/done-checks","Models cannot loosen their own permissions"]},
     span:"Active",figT:"Build timeline · one point per project",field:"Debug view",
     cap:["Point = project, grouped by era","A live / B demo / C tour","Bigger = more commits; hollow = none recorded","Five roles in the AI era = routing (illustrative)"],
     obsT:"Project log",src:"Source",date:"Date = repo creation; stack from the local repo",
-    fao:"Output data: FAO",pub:"Public data: FRED, Treasury, SEC",demo:"Interactive demo",shots:"Real screens",mrAll:"Show all 18 indicators",
+    fao:"Output data: FAO",ds:{"solana-token-analysis":"Data: Arkham Intelligence API","altcoin-monitor":"Data: Binance daily candles","civic-lens":"Data: official sources"},pub:"Public data: FRED, Treasury, SEC",demo:"Interactive demo",shots:"Real screens",mrAll:"Show all 18 indicators",
     routing:"routing (illustrative)",rain:"Rain",rainA:"Rain: level {n} of 5",rainOff:"Rain is off (reduced motion)",pondL:"Project bubbles: one per project. Tab to pick, Enter to jump; click the water to add a drop",stack:"Stack",shotN:"Screen"}
 };
 let lang="zh",fieldOn=false;
@@ -109,7 +133,9 @@ function renderObs(){
     if(p.k==="macro-radar") return entry(o,`<ul class="bul">${bul(u.bul.mr)}</ul>${link(p)}`,mrList,[`${t.macro.tag} · ${t.macro.date} ${MACRO_SNAP.generated_at.slice(0,10)}`,u.pub]);
     const ev=p.demo?demoBox("demo-"+p.demo):p.widget?demoBox("w-"+p.widget)
       :p.img?`<div id="sh-${o.id}">${shots(o.id,p.img,p.img.map((_,j)=>`${p[lang][0]} ${j+1}`),p.img.map(()=>""))}</div>`:"";
-    return entry(o,`<p>${p[lang][1]}</p>${stk(p)}${link(p)}`,ev,[u.date]);
+    // condensed bullets (U.bul.pb, condensed from content.js); notebook re-runs and named data sources go in the footer
+    const left=u.bul.pb[p.k]?`<ul class="bul">${bul(u.bul.pb[p.k])}</ul>`:`<p>${p[lang][1]}</p>`;
+    return entry(o,`${left}${stk(p)}${link(p)}`,ev,[p.demo&&NB[p.demo]?NBT[lang].tag:"",u.ds[p.k]||"",u.date].filter(Boolean));
   }).join("");
   $("#obsList").innerHTML=html;
   // thumbnails swap the main screen (re-render just that viewer, keep focus on the pressed thumb)
