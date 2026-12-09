@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 .js-pending body>*{visibility:hidden}
-html{background:var(--bg);scroll-behavior:smooth}
+html{background:var(--bg)}  /* no global smooth scroll: hash jumps and scripted scrolls land at once (mid-animation frames showed unpainted bands); jumpTo() animates on its own */
 body{background:var(--bg);color:var(--t1);font:400 15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 :lang(zh-Hant) body{letter-spacing:.025em;line-height:1.75}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -526,7 +526,6 @@ img{display:block;max-width:100%;height:auto}
   .ha-h{padding:12px}
 }
 @media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
   .stmt u .pulse{display:none}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
