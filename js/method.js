@@ -1,6 +1,6 @@
 /* Method section: the two KB cards, each with a small simulator.
    Harness card = dispatch flow simulator; its five stations ARE the PIPE roles (the old role row is folded into it).
-   Knowledge-base card = look-up-first loop. main.js render() calls renderMethod(); strings live in MX (data/content.js). */
+   Knowledge-base card = look-up-first loop. main.js render() calls renderMethod() (U / bul come from main.js); strings live in MX (data/content.js). */
 
 const mxRM=matchMedia("(prefers-reduced-motion: reduce)");
 // ponytail: reduced motion = same steps, no tweening (CSS drops transitions), short pauses
@@ -11,8 +11,8 @@ function mxLog(ol,txt,cls=""){const li=document.createElement("li");li.textConte
 
 function renderMethod(){
   const [h,k]=KB[lang];
-  $("#kb").innerHTML=`<article class="card reveal mx-card" aria-labelledby="mxHT"><h3 id="mxHT">${h[0]}</h3><p>${h[1]}</p><div class="mx-box" id="haBox"></div></article>
-    <article class="card reveal mx-card" aria-labelledby="mxKT"><h3 id="mxKT">${k[0]}</h3><p>${k[1]}</p><div class="mx-box" id="kaBox"></div></article>`;
+  $("#kb").innerHTML=`<article class="ha" aria-labelledby="mxHT"><header class="ha-h"><h3 id="mxHT">${h[0]}</h3><ul class="bul">${bul(U[lang].bul.ha)}</ul></header><div class="mx-box" id="haBox"></div></article>
+    <article class="ha" aria-labelledby="mxKT"><header class="ha-h"><h3 id="mxKT">${k[0]}</h3><p>${k[1]}</p></header><div class="mx-box" id="kaBox"></div></article>`;
   haRender(); kaRender();
 }
 
