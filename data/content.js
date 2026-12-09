@@ -164,6 +164,26 @@ const KB = {
   zh:[["Harness 制度","每個專案都有派工模板、卡關與完成檢核表，模型不得自行放寬權限。"],["跨專案研究知識庫","總經、市場、工具選型等研究先查後做，完成必回寫。macro-radar 的指標即來自這裡。"]],
   en:[["The harness","Every repo ships task templates and done-checks. Models cannot loosen their own permissions."],["Cross-project knowledge base","Research is looked up before it is redone, and written back after. Macro-radar's indicators come from it."]],
 };
+/* Method demos (js/method.js): ha = dispatch flow simulator in the harness card, ka = look-up-first loop in the knowledge-base card.
+   Anything marked 示意 / example is simulated, not a real record. */
+const MX = {
+  zh:{c:"：",
+    ha:{rail:"派工流程",go:"派工",running:"派工中…",again:"再派一次",fail:"模擬執行失敗",lock:"放寬權限",lockMsg:"已拒絕：模型不得自行放寬權限。這個控制項在流程裡永遠鎖著。",
+      gateT:"卡關／完成檢核（示意）",checks:["完成條件已逐項驗證","測試全部通過","權限範圍沒有被放寬"],closed:"閘門關閉：{n}/3",open:"閘門開啟",
+      task:"示意任務：新增篩選器",dispatch:"派工",failN:"Executor 第 {n} 次嘗試：失敗",esc:"兩次失敗 → 升級一層，由更強的執行者接手",escOk:"升級後實作完成",
+      stuck:"卡關：檢核表還沒全勾，任務停在閘門前",pass:"檢核全數通過，放行",done:"完成：結論回流知識庫",failB:"失敗 ×{n}",escB:"↑ 升一級",gate:"閘門",log:"步驟紀錄",empty:"按「派工」開始"},
+    ka:{pick:"選一個研究主題查詢",topics:{macro:"總經",market:"市場",tool:"工具選型"},n:{q:"查詢",d:"命中？",r:"研究",i:"實作",w:"回寫"},hit:"命中：重用",miss:"未命中",
+      shelf:"知識庫內容（示意狀態）",in:"已收錄",out:"未收錄",reset:"重設",log:"本次步驟",empty:"選一個主題開始",
+      q:"查詢知識庫：「{t}」",h:"命中：已有研究，直接重用",m:"未命中：先做研究",r:"研究「{t}」",i:"實作",w:"回寫：「{t}」收進知識庫，下次查詢會命中",dh:"完成（跳過研究）",dm:"完成"}},
+  en:{c:": ",
+    ha:{rail:"Dispatch flow",go:"Dispatch",running:"Running…",again:"Dispatch again",fail:"Simulate failure",lock:"Loosen permissions",lockMsg:"Refused: models cannot loosen their own permissions. This control stays locked throughout the flow.",
+      gateT:"Blocker / done-checks (example)",checks:["Done-criteria verified one by one","All tests pass","Permission scope not loosened"],closed:"Gate closed: {n}/3",open:"Gate open",
+      task:"Example task: add a filter",dispatch:"Dispatch",failN:"Executor attempt {n}: failed",esc:"Two failures → escalate one tier to a stronger executor",escOk:"Built after escalation",
+      stuck:"Blocked: done-checks incomplete, the task waits at the gate",pass:"All checks pass, released",done:"Done: findings returned to the knowledge base",failB:"failed ×{n}",escB:"↑ one tier up",gate:"Gate",log:"Step log",empty:"Press “Dispatch” to start"},
+    ka:{pick:"Pick a research topic to look up",topics:{macro:"Macro",market:"Markets",tool:"Tooling"},n:{q:"Look up",d:"Hit?",r:"Research",i:"Build",w:"Write back"},hit:"hit: reuse",miss:"miss",
+      shelf:"Knowledge base (example state)",in:"stored",out:"not yet",reset:"Reset",log:"This run",empty:"Pick a topic to start",
+      q:"Look up the knowledge base: “{t}”",h:"Hit: research exists, reuse it",m:"Miss: research first",r:"Research “{t}”",i:"Build",w:"Write back: “{t}” stored, the next lookup hits",dh:"Done (research skipped)",dm:"Done"}},
+};
 
 
 /* Notebook results: re-run from the public repos (seeds fixed), each block checked against the numbers the notebook printed. */

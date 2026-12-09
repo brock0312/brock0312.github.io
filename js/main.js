@@ -69,8 +69,7 @@ function render(){
     return `<section class="era" id="${e.id}"><div class="era-head reveal"><h2>${h}</h2><p>${s}</p></div>${inner}</section>`;
   }).join("");
 
-  $("#pipe").innerHTML = `<div class="pulse"></div>`+PIPE[lang].map(([r,h,p])=>`<div class="node"><div class="role">${r}</div><h3>${h}</h3><p>${p}</p></div>`).join("");
-  $("#kb").innerHTML = KB[lang].map(([h,p])=>`<div class="card reveal"><h3>${h}</h3><p>${p}</p></div>`).join("");
+  renderMethod();  // js/method.js
 
   renderH1(); buildTrack(); applyFilter(); observe(); renderDemo(); renderTPSI(); renderSOL(); renderALT(); renderMACRO(); renderTour("logos"); renderTour("tp"); renderTour("cip");
 }
@@ -194,7 +193,4 @@ $("#theme").onclick=()=>{
   $("#theme").setAttribute("aria-label",(d?"Dark":"Light")+" theme");
   $('meta[name="theme-color"]').content=d?"#F4F1EA":"#141413";
 };
-new IntersectionObserver(([e])=>e.target.classList.toggle("run",e.isIntersecting)).observe($("#pipe"));
 render();
-// re-observe pipe after re-render
-new IntersectionObserver(([e])=>$("#pipe").classList.toggle("run",e.isIntersecting)).observe($("#method"));
