@@ -10,27 +10,6 @@ function salesSeries(b,s,meal){
 function payMix(month){
   return [0,1,2,3].map(reg=>{const r=rng(month*7+reg+11);const w=[3+r()*2,2.5+r()*1.5,.6+month*.18+r(),1+month*.12+r(),.3+r()*.4];const t=w.reduce((a,b)=>a+b);return w.map(x=>x/t)});
 }
-let demoTab="pos";
-function renderDemo(){
-  const el=$("#demo"); if(!el) return;
-  document.querySelectorAll(".tabs button").forEach(b=>{const on=b.dataset.demo===demoTab;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
-  el.setAttribute("aria-labelledby","tab-"+demoTab);
-  ({pos:renderPOS,crw:renderCRW,bdg:renderBDG,knn:renderKNN,lin:renderLIN,l2:renderL2})[demoTab](el);
-}
-document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-demo]"); if(!b) return;
-  demoTab=b.dataset.demo; renderDemo();
-  if(b.classList.contains("try")) $("#stage").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
-});
-
-// tablist keyboard: arrows / Home / End move and activate (roving tabindex)
-document.addEventListener("keydown",e=>{
-  const b=e.target.closest?.('[role="tab"]'); if(!b) return;
-  const tabs=[...b.parentElement.children].filter(t=>!t.classList.contains("hide")), i=tabs.indexOf(b);
-  const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key]; if(j==null) return;
-  e.preventDefault(); const t=tabs[(j+tabs.length)%tabs.length]; t.click(); t.focus();
-});
-
 /* CRW: 2019 Tkinter + BeautifulSoup showtime scraper. Same flow: pick a time window, list showtimes per cinema, rank by rating. */
 const CRW_DATA=(()=>{const r=rng(2019);return [0,1,2].map(c=>[0,1,2,3,4,5].filter(()=>r()>.35).map(m=>({m,times:Array.from({length:3+Math.floor(r()*4)},()=>{const t=600+Math.floor(r()*168)*5;return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}).sort()})))})();
 const CRW_STARS=[4.5,3.9,4.2,3.6,4.4,4.0];
