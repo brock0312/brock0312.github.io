@@ -102,6 +102,23 @@ img{display:block;max-width:100%;height:auto}
 #obsList{padding-top:20px}
 .obs{border:1px solid var(--rule2);background:var(--bg);padding:18px clamp(14px,2vw,24px) 16px;margin-bottom:28px;scroll-margin-top:16px}
 .obs:last-child{margin-bottom:0}
+/* AI-native entries: stacked cards inside .stack (so they unstick before the next era). Each card sticks 12px lower than
+   the one before; the marker <i> before card i+1 scrolls normally, and card i recedes from when that marker enters
+   until card i+1 reaches its sticky top. Narrow / short screens and reduced motion: plain static list. */
+.stack{margin-bottom:28px}
+.mark{display:block;height:0}
+@media (min-width:901px) and (min-height:701px) and (prefers-reduced-motion:no-preference){
+  .stack{timeline-scope:--card-1,--card-2,--card-3}  /* markers are siblings of the cards, so hoist their timelines */
+  .stack .obs{--top:calc(12px + var(--index) * 12px);position:sticky;top:var(--top);transform-origin:50% 0}
+  /* last card at least as tall as the ones under it, so they never peek out above it as the stack scrolls away */
+  .stack .obs:last-child{min-height:calc(100dvh - var(--top) - 24px);display:flex;flex-direction:column}
+  .stack .obs:last-child .obs-b{flex:1;align-content:start}  /* spare height sits above the footer */
+  @supports (animation-timeline:view()){
+    .stack .obs{--t-next:calc(12px + (var(--index) + 1) * 12px);animation:recede linear both;animation-timeline:var(--next);animation-range:cover 0% cover calc(100% - var(--t-next))}
+    .stack .obs:last-child{animation:none}
+  }
+}
+@keyframes recede{to{transform:scale(.96);filter:brightness(.88)}}
 .obs-h{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
 .obs-h .lbl:first-child{color:var(--t2)}
 .obs-b{display:grid;grid-template-columns:minmax(0,4.2fr) minmax(0,7.8fr);gap:16px clamp(20px,3vw,48px);margin-top:14px}
@@ -138,6 +155,8 @@ img{display:block;max-width:100%;height:auto}
 .more summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}
 .more summary::marker{color:var(--acc)}
 .more summary:hover{color:var(--acc)}
+/* expanded 18-indicator panel scrolls inside the card on desktop so the macro-radar entry stays within one viewport */
+@media (min-width:901px){.more>.shell{max-height:max(280px,calc(100dvh - 480px));overflow-y:auto;overscroll-behavior:contain}}
 .bul{list-style:none}
 .bul li{position:relative;padding-left:16px}
 .bul li::before{content:"";position:absolute;left:0;top:.85em;width:8px;height:1px;background:var(--acc)}
@@ -328,7 +347,7 @@ img{display:block;max-width:100%;height:auto}
 @media (max-width:900px){.ag{grid-template-columns:6em 1fr 2em}.ag em,.ag .mx{grid-column:2/-1}.evgrid{grid-template-columns:1fr}}
 .evgrid .news div{grid-template-columns:6.6em 0 1fr}
 /* one-viewport rule for demos: cap tall charts, compact rows on small screens */
-/* alt card is the last sticky bento card (top = --top): size its content so the card bottom stays on screen */
+/* alt card is the last sticky stacked card (top = --top): size its content so the card bottom stays on screen */
 #altBody svg{max-height:max(160px,calc(100dvh - var(--top,0px) - 350px))}
 #altBody p.mono{max-width:none}
 .sol-in select{width:100%;min-width:0}

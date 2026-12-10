@@ -352,14 +352,14 @@ function altEvents(box,D){
 }
 /* Screenshot tours (TimePulse, CIP): T[lang][key] = {tag, prev, next, steps:[[src, title, caption]]}. */
 const tourStep={};
-function renderTour(key){
+function renderTour(key,caps){  // caps[i]: optional caption html replacing the step text
   const el=$("#w-"+key); if(!el) return;
   const D=T[lang][key], S=D.steps, i=tourStep[key]||0, [src,title,cap]=S[i];
   el.innerHTML=`<div class="demo-ctl"><div class="subtabs">${S.map((s,j)=>`<button data-tp="${j}" aria-pressed="${j===i}">${s[1]}</button>`).join("")}</div><span class="tag">${D.tag}</span></div>
-    <figure class="tpfig"><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${D.name} ${title}" width="2400" height="1500" loading="lazy"></a><figcaption><b>${title}</b> ${cap}</figcaption></figure>
+    <figure class="tpfig"><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${D.name} ${title}" width="2400" height="1500" loading="lazy"></a><figcaption><b>${title}</b> ${caps?caps[i]:cap}</figcaption></figure>
     <div class="tpnav"><button class="pill" data-tpd="-1" ${i===0?"disabled":""}>${D.prev}</button><span>${i+1} / ${S.length}</span><button class="pill" data-tpd="1" ${i===S.length-1?"disabled":""}>${D.next}</button></div>`;
   el.onclick=e=>{const b=e.target.closest("[data-tp],[data-tpd]"); if(!b) return;
-    tourStep[key]=b.dataset.tp!=null?+b.dataset.tp:Math.min(S.length-1,Math.max(0,i+ +b.dataset.tpd)); renderTour(key);
+    tourStep[key]=b.dataset.tp!=null?+b.dataset.tp:Math.min(S.length-1,Math.max(0,i+ +b.dataset.tpd)); renderTour(key,caps);
     refocus(el,b.dataset.tp!=null?`[data-tp="${b.dataset.tp}"]`:`[data-tpd="${b.dataset.tpd}"]`,`[data-tpd="${-b.dataset.tpd}"]`)};
 }
 

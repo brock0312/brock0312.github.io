@@ -12,6 +12,9 @@ const U={
       mrNote:["觸發線＝研究判斷值，未經回測","用途：越線才看，不是預測"],
       cipSteps:[["以 FAO 產量標出 16 個主要產國","點國家：各作物產量與年變動","再連到價格與機會分數"],
         ["糧食衝擊指數與四個因子讀數","1990 年至今走勢","XGBoost 預警：180 天衝擊機率＋SHAP 歸因"],
+        ["依因子加權，為農糧 ETF 與相關個股排出機會分數","曝險矩陣：每檔標的受哪些因子影響"],
+        ["能源、肥料、穀物等商品的日線價格","穀物另附 FAO 供需基本面"],
+        ["荷莫茲、黑海、蘇伊士等航運要道的風險分數","拆成結構性風險與新聞衝擊","列出新聞訊號"],
         ["套用聖嬰（2023 量級）情境","指數 64.6 → 71.8","投資標的分數與作物歷史條件報酬一起重算"]],
       pb:{crawling:["第一個 Python 爬蟲專案","依開演時段篩選電影場次","依滿意度排行（滿分五顆星）","demo 為示範資料"],
         "Big Data Group":["事件研究：股價漲跌對照當日新聞","標出上漲與下跌事件","找出有效均線交叉（週線、月線）","demo 為示範資料"],
@@ -40,6 +43,9 @@ const U={
       mrNote:["Trigger lines: research judgement, not backtested","Purpose: look only when a line is crossed — not a forecast"],
       cipSteps:[["16 major producers mapped from FAO output","Pick a country: crop output and year-on-year change","Then jump to prices and opportunity scores"],
         ["Food shock index and its four factor readings","History since 1990","XGBoost early warning: 180-day shock probability + SHAP attribution"],
+        ["Factor-weighted opportunity scores for agri ETFs and related stocks","Exposure matrix: which factors drive each one"],
+        ["Daily prices for energy, fertilizer and grain contracts","Grains add FAO supply-and-demand fundamentals"],
+        ["Risk scores for chokepoints such as Hormuz, the Black Sea and Suez","Split into structural risk and news impulse","News signals listed"],
         ["Applies an El Niño (2023-scale) scenario","Index 64.6 → 71.8","Re-scores assets and crops' historical conditional returns"]],
       pb:{crawling:["First Python scraping project","Filter showtimes by start time","Rank films by audience rating (out of 5)","Demo uses demo data"],
         "Big Data Group":["Event study: stock moves vs same-day news","Flags up and down events","Finds valid MA crosses (5- and 20-day)","Demo uses demo data"],
@@ -77,8 +83,12 @@ const byK=k=>ALL.find(o=>o.p.k===k);
 // canvas colours come from the CSS tokens so the field and pond follow the theme
 const readC=()=>{const cs=getComputedStyle(document.documentElement);return Object.fromEntries(["t1","t2","t3","rule","rule2","acc","bg","bg2"].map(k=>[k,cs.getPropertyValue("--"+k).trim()]))};
 let C=readC();
+// stacked (sticky) cards report their stuck position, so aim at the marker just above them instead
 function jumpTo(id){const el=document.getElementById(id);if(!el)return;
-  el.scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"start"});el.tabIndex=-1;el.focus({preventScroll:true})}
+  const cs=getComputedStyle(el),mark=el.previousElementSibling;
+  if(cs.position==="sticky"&&mark?.classList.contains("mark"))scrollTo({top:mark.getBoundingClientRect().top+scrollY-parseFloat(cs.top),behavior:RM.matches?"auto":"smooth"});
+  else el.scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"start"});
+  el.tabIndex=-1;el.focus({preventScroll:true})}
 
 /* ---------- hero copy + log header ---------- */
 function renderHero(){
@@ -115,9 +125,6 @@ function shots(key,files,alts,caps){
 }
 function renderObs(){
   const u=U[lang],t=T[lang];
-  // CIP: three real screens (landing, overview, scenario), captions from content.js
-  const steps=[0,1,5].map(i=>t.cip.steps[i]);
-  const cipShots=()=>shots("cip",steps.map(s=>s[0]),steps.map(s=>s[1]),steps.map((s,i)=>`<b>${String(i+1).padStart(2,"0")}/03 ${s[1]}</b><ul class="bul">${bul(u.bul.cipSteps[i])}</ul>`));
   // macro-radar: four indicators straight from the daily snapshot; the full 18-indicator panel folds out below
   const ids=["interest_to_receipts","slope_10y3m","ig_oas","ig15y_yield"];
   const rows=ids.map(id=>MACRO_SNAP.rows.find(r=>r.id===id)).filter(Boolean);
@@ -125,29 +132,32 @@ function renderObs(){
   const mrList=`<ul class="mr">${rows.map(r=>`<li><span class="nm">${r[lang]}</span><span class="v">${r.v.toFixed(r.dec)}${r.unit}</span>
       <span class="tr">${t.macro.line} ${lang==="zh"?r.tzh:r.ten}</span>${spark(r.sp)}<span class="ms" data-s="${r.st}">${t.macro.st[r.st]} <span class="d">· ${r.asof}</span></span></li>`).join("")}</ul>
     <ul class="bul note">${bul(u.bul.mrNote)}</ul>
-    <details class="more"><summary>${u.mrAll}</summary>${demoBox("w-macro")}</details>`;
+    <details class="more"><summary>${u.mrAll}</summary><div class="shell" role="region" tabindex="0" aria-label="${u.mrAll}"><div class="demo" id="w-macro"></div></div></details>`;
   const html=ALL.map(o=>{const p=o.p;
     if(p.k==="POS dashboard") return entry(o,`<ul class="bul">${bul(u.bul.pos)}</ul>${link(p)}`,
       `<blockquote class="era-q"><span class="lbl">${o.e[lang][0]} · ${o.e.yr}</span><p>${o.e[lang][1]}</p></blockquote>${stk(p)}${demoBox("demo-pos")}`,[u.date]);
-    if(p.k==="CIP") return entry(o,`<ul class="bul">${bul(u.bul.cip)}</ul>${link(p)}`,`<div id="cipShots">${cipShots()}</div>`,[t.cip.tag,u.fao,u.date]);
+    if(p.k==="CIP") return entry(o,`<ul class="bul">${bul(u.bul.cip)}</ul>${link(p)}`,demoBox("w-cip"),[u.fao,u.date]);
     if(p.k==="macro-radar") return entry(o,`<ul class="bul">${bul(u.bul.mr)}</ul>${link(p)}`,mrList,[`${t.macro.tag} · ${t.macro.date} ${MACRO_SNAP.generated_at.slice(0,10)}`,u.pub]);
     const ev=p.demo?demoBox("demo-"+p.demo):p.widget?demoBox("w-"+p.widget)
       :p.img?`<div id="sh-${o.id}">${shots(o.id,p.img,p.img.map((_,j)=>`${p[lang][0]} ${j+1}`),p.img.map(()=>""))}</div>`:"";
     // condensed bullets (U.bul.pb, condensed from content.js); notebook re-runs and named data sources go in the footer
     const left=u.bul.pb[p.k]?`<ul class="bul">${bul(u.bul.pb[p.k])}</ul>`:`<p>${p[lang][1]}</p>`;
     return entry(o,`${left}${stk(p)}${link(p)}`,ev,[p.demo&&NB[p.demo]?NBT[lang].tag:"",u.ds[p.k]||"",u.date].filter(Boolean));
-  }).join("");
-  $("#obsList").innerHTML=html;
+  });
+  // AI-native era (e3) entries become a sticky card stack: marker before each card drives the previous card's recede
+  const ai=ALL.map((o,i)=>o.e.id==="e3"?i:-1).filter(i=>i>=0),[a0,a1]=[ai[0],ai[ai.length-1]];
+  const stack=html.slice(a0,a1+1).map((h,n)=>`<i class="mark" aria-hidden="true" style="view-timeline-name:--card-${n}"></i>`
+    +h.replace('class="obs"',`class="obs" style="--index:${n}${n<a1-a0?`;--next:--card-${n+1}`:""}"`));
+  $("#obsList").innerHTML=[...html.slice(0,a0),`<div class="stack">${stack.join("")}</div>`,...html.slice(a1+1)].join("");
   // thumbnails swap the main screen (re-render just that viewer, keep focus on the pressed thumb)
   $("#obsList").onclick=e=>{const b=e.target.closest(".thumbs button");if(!b)return;
     const box=b.closest("[data-shots]"),key=box.dataset.shots,j=+b.dataset.j;shotIx[key]=j;
     const host=box.parentElement;
-    if(key==="cip")host.innerHTML=cipShots();
-    else{const o=ALL.find(x=>x.id===key);host.innerHTML=shots(key,o.p.img,o.p.img.map((_,k)=>`${o.p[lang][0]} ${k+1}`),o.p.img.map(()=>""))}
+    const o=ALL.find(x=>x.id===key);host.innerHTML=shots(key,o.p.img,o.p.img.map((_,k)=>`${o.p[lang][0]} ${k+1}`),o.p.img.map(()=>""));
     host.querySelector(`.thumbs [data-j="${j}"]`).focus()};
   // mount every demo (renderers unchanged; each one finds its own container)
   ALL.forEach(o=>{if(o.p.demo)DEMOS[o.p.demo]($("#demo-"+o.p.demo))});
-  renderTPSI();renderSOL();renderALT();renderMACRO();renderTour("logos");renderTour("tp");
+  renderTPSI();renderSOL();renderALT();renderMACRO();renderTour("cip",u.bul.cipSteps.map(b=>`<ul class="bul">${bul(b)}</ul>`));renderTour("logos");renderTour("tp");
 }
 
 /* ---------- render + controls ---------- */
