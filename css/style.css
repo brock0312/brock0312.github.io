@@ -52,7 +52,9 @@ img{display:block;max-width:100%;height:auto}
 
 /* ---------- hero ---------- */
 .hero{padding-top:clamp(18px,3vh,36px)}
-.hero-g{display:grid;grid-template-columns:minmax(0,4.2fr) minmax(0,7.8fr);gap:clamp(20px,3vw,48px);align-items:stretch}
+/* desktop: the floating timeline (52px + its hover tip, ~84px under the header) drops over the top of the hero, so the field frame starts below it */
+@media (min-width:901px){.hero{padding-top:48px}}
+.hero-g{display:grid;grid-template-columns:minmax(0,4.2fr) minmax(0,7.8fr);gap:clamp(20px,3vw,48px);align-items:stretch;padding-bottom:clamp(16px,2.6vh,28px);border-bottom:1px solid var(--rule)}  /* closing hairline where the stats row used to sit */
 .who{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:8px 0}
 .who h1{font:300 clamp(46px,5.4vw,84px)/.92 var(--sans);letter-spacing:-.045em}
 .stmt{font:300 clamp(21px,2.1vw,30px)/1.3 var(--sans);letter-spacing:-.01em;max-width:22em}
@@ -85,10 +87,6 @@ img{display:block;max-width:100%;height:auto}
 .tip span{display:block;font-size:13px;line-height:1.4}
 .cap{list-style:none;display:flex;flex-wrap:wrap;gap:2px 18px;font:400 11px/1.6 var(--mono);color:var(--t3)}
 .cap li::before{content:"· ";color:var(--acc)}
-.loghead{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:clamp(16px,2.6vh,28px)}
-.loghead div{padding:10px 12px 9px;border-left:1px solid var(--rule);min-width:0}
-.loghead div:first-child{border-left:0;padding-left:0}
-.loghead b{display:block;font:300 clamp(22px,2.2vw,30px)/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
 /* ---------- sections ---------- */
 .sec{padding-top:clamp(40px,8vh,88px)}
@@ -100,9 +98,10 @@ img{display:block;max-width:100%;height:auto}
 
 /* ---------- project log ---------- */
 #obsList{padding-top:20px}
-.obs{border:1px solid var(--rule2);background:var(--bg);padding:18px clamp(14px,2vw,24px) 16px;margin-bottom:28px;scroll-margin-top:16px}
+.obs{border:1px solid var(--rule2);background:var(--bg);padding:18px clamp(14px,2vw,24px) 16px;margin-bottom:28px}
+.obs,.era,.stage{scroll-margin-top:64px}  /* clears the floating timeline (52px) on jumps */
 .obs:last-child{margin-bottom:0}
-/* AI-native entries: stacked cards inside .stack (so they unstick before the next era). Each card sticks 12px lower than
+/* eras 2-4: stacked cards, one .stack per era (so they unstick before the next era). Each card sticks 12px lower than
    the one before; the marker <i> before card i+1 scrolls normally, and card i recedes from when that marker enters
    until card i+1 reaches its sticky top. Narrow / short screens and reduced motion: plain static list. */
 .stack{margin-bottom:28px}
@@ -113,6 +112,21 @@ img{display:block;max-width:100%;height:auto}
   /* last card at least as tall as the ones under it, so they never peek out above it as the stack scrolls away */
   .stack .obs:last-child{min-height:calc(100dvh - var(--top) - 24px);display:flex;flex-direction:column}
   .stack .obs:last-child .obs-b{flex:1;align-content:start}  /* spare height sits above the footer */
+  /* covered cards: exactly one viewport tall; the tour screenshot (whole 16:10, never cropped) scales to the height left */
+  .stack .obs:not(:last-child){height:calc(100dvh - var(--top) - 24px);display:flex;flex-direction:column}
+  .stack .obs:not(:last-child) .obs-b{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+  .stack .obs:not(:last-child) .obs-b>div:last-child,.stack .obs:not(:last-child) .shell{display:flex;flex-direction:column;min-height:0}
+  .stack .obs:not(:last-child) .shell{flex:1}
+  .stack .obs:not(:last-child) .demo{flex:1;min-height:0;grid-template-rows:auto minmax(0,auto) auto;align-content:start}
+  .stack .obs:not(:last-child) .tpfig{display:flex;flex-direction:column;min-height:0}
+  .stack .obs:not(:last-child) .tpfig a{flex:1;min-height:0}
+  .stack .obs:not(:last-child) .tpfig img{height:100%;object-fit:contain;object-position:left top;border:0}
+  /* screenshot viewer (Civic Lens, Chainwise): the main screen shrinks the same way when the card is short */
+  .stack .obs:not(:last-child) [id^="sh-"]{display:flex;flex-direction:column;min-height:0}
+  .stack .obs:not(:last-child) .shots{min-height:0;grid-template-rows:minmax(0,1fr)}
+  .stack .obs:not(:last-child) .shots figure{display:flex;flex-direction:column;min-height:0}
+  .stack .obs:not(:last-child) .shots figure>a{flex:1;min-height:0}
+  .stack .obs:not(:last-child) .shots figure img{height:100%;width:100%;object-fit:contain;object-position:left top}
   @supports (animation-timeline:view()){
     .stack .obs{--t-next:calc(12px + (var(--index) + 1) * 12px);animation:recede linear both;animation-timeline:var(--next);animation-range:cover 0% cover calc(100% - var(--t-next))}
     .stack .obs:last-child{animation:none}
@@ -123,8 +137,8 @@ img{display:block;max-width:100%;height:auto}
 .obs-h .lbl:first-child{color:var(--t2)}
 .obs-b{display:grid;grid-template-columns:minmax(0,4.2fr) minmax(0,7.8fr);gap:16px clamp(20px,3vw,48px);margin-top:14px}
 .obs-b>*{min-width:0}
-.obs h3{font:400 clamp(20px,1.8vw,26px)/1.3 var(--sans);letter-spacing:-.01em;margin-bottom:8px}
-:lang(zh-Hant) .obs h3{letter-spacing:.02em}
+.obs .ttl{font:400 clamp(20px,1.8vw,26px)/1.3 var(--sans);letter-spacing:-.01em;margin-bottom:8px}
+:lang(zh-Hant) .obs .ttl{letter-spacing:.02em}
 .obs-t>p{color:var(--t2)}
 .obs-t .stk{margin-top:14px}
 .go{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:36px;padding:0 12px;border:1px solid var(--rule2);text-decoration:none;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
@@ -145,7 +159,7 @@ img{display:block;max-width:100%;height:auto}
 .mr li{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,1.4fr) 70px minmax(0,.9fr);gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);font:400 12.5px/1.45 var(--mono)}
 .mr .nm{font-family:var(--sans);font-size:14px;color:var(--t1)}
 .mr .v{font-size:15px;color:var(--t1);font-variant-numeric:tabular-nums}
-.mr .tr,.mr .d{color:var(--t3)}
+.mr .tr{color:var(--t3)}
 .mr .ms{color:var(--t2)}
 .mr .ms[data-s=warn],.mr .ms[data-s=triggered]{color:var(--acc)}
 .mr svg{width:70px;height:20px;overflow:visible}
@@ -156,18 +170,92 @@ img{display:block;max-width:100%;height:auto}
 .more summary::marker{color:var(--acc)}
 .more summary:hover{color:var(--acc)}
 /* expanded 18-indicator panel scrolls inside the card on desktop so the macro-radar entry stays within one viewport */
-@media (min-width:901px){.more>.shell{max-height:max(280px,calc(100dvh - 480px));overflow-y:auto;overscroll-behavior:contain}}
+@media (min-width:901px){.more>.shell{max-height:max(240px,calc(100dvh - 520px));overflow-y:auto;overscroll-behavior:contain}}
 .bul{list-style:none}
 .bul li{position:relative;padding-left:16px}
 .bul li::before{content:"";position:absolute;left:0;top:.85em;width:8px;height:1px;background:var(--acc)}
 .obs-t .bul,.sec-h .bul,.ha-h .bul{color:var(--t2)}
-.era-q{border-left:1px solid var(--acc);padding:2px 0 2px 14px;margin-bottom:14px}
-.era-q p{color:var(--t2);margin-top:2px}
 .stk{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));border-top:1px solid var(--rule)}
 .stk li{display:flex;flex-direction:column;padding:8px 0 8px;border-bottom:1px solid var(--rule);min-width:0}
 .stk li span:last-child{font:400 14px var(--mono);overflow-wrap:anywhere}
 .shell{border:1px solid var(--rule);background:var(--bg)}
 .stk+.shell{margin-top:16px}
+
+/* eras: one section each; layout per ERAS[].layout (js/main.js renderObs) */
+.era+.era{padding-top:clamp(36px,6vh,64px)}
+.era-h{display:grid;grid-template-columns:minmax(0,4.2fr) minmax(0,7.8fr);gap:4px clamp(20px,3vw,48px);align-items:baseline;padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--rule)}
+.era-h .lbl{grid-column:1/-1;color:var(--acc)}
+.era-h h3{font:300 clamp(22px,2.2vw,30px)/1.2 var(--sans);letter-spacing:-.01em}
+:lang(zh-Hant) .era-h h3{letter-spacing:.02em}
+.era-h p{color:var(--t2)}
+/* era 1: compact cards (3-up sheet; phone = snap strip) + one tabbed demo stage */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cmp{display:flex;flex-direction:column;gap:8px;margin:0;transition:border-color .2s}
+.cmp .obs-h{margin-bottom:2px}
+.cmp .big{font:300 clamp(40px,4vw,56px)/1 var(--mono);letter-spacing:-.04em;color:var(--t3);transition:color .2s}
+.cmp .ttl{margin:0}
+.cmp .bul{color:var(--t2);font-size:14px}
+.cmp>.lbl{margin-top:auto;padding-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .go{margin-top:0}
+.try{background:none;color:var(--t1);cursor:pointer}
+@media (hover:hover){.cmp:hover{border-color:var(--acc)}.cmp:hover .big{color:var(--acc)}}
+.stage{margin-top:20px;border:1px solid var(--rule2)}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+.tabs button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:none;border:0;border-right:1px solid var(--rule);color:var(--t2);font:500 12px var(--mono);letter-spacing:.04em;cursor:pointer}
+.tabs button span{font-size:10.5px;color:var(--t3)}
+.tabs button:hover{color:var(--t1)}
+.tabs button[aria-selected=true]{color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}
+.tabs button[aria-selected=true] span{color:var(--acc)}
+.stage>.shell{border:0}
+.stage>.prov{margin:0;padding:0 20px 14px}
+
+/* ---------- floating project timeline ---------- */
+/* .trk is a zero-height sticky anchor after the header: the bar sits under the header at the top of the page and at the
+   viewport top once scrolled. Desktop: hidden overlay, shown on hover / keyboard focus / pointer near the top (.peek) /
+   1.5s after the current project changes (.flash). Phone: always-on pinned bar. */
+.trk{position:sticky;top:0;z-index:20;height:0}
+.track{position:absolute;top:0;left:0;right:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule2);
+  opacity:0;transform:translateY(-10px);pointer-events:none;transition:opacity .25s var(--ease),transform .4s var(--ease)}
+.track:hover,.track:focus-within,.track.peek,.track.flash{opacity:1;transform:none;pointer-events:auto}
+.track.away:not(:focus-within){opacity:0;transform:translateY(-10px);pointer-events:none}
+/* keyboard focus in the content: no flash over the focused element */
+body:has(main :focus-visible) .track.flash:not(:hover,:focus-within,.peek){opacity:0;transform:translateY(-10px);pointer-events:none}
+.trk-in{display:grid;grid-template-columns:minmax(0,4.2fr) minmax(0,7.8fr);gap:clamp(20px,3vw,48px);align-items:center}
+.now{display:flex;flex-direction:column;min-width:0;font:500 11px/1.45 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.now b{font-weight:500;color:var(--acc);white-space:nowrap}
+.now span{color:var(--t2);text-transform:none;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail{position:relative;height:52px}
+.rail::before,.prog{content:"";position:absolute;left:0;right:0;bottom:16px;height:1px;background:var(--rule2)}
+.prog{background:var(--t2);transform-origin:left;transform:scaleX(0);transition:transform .6s var(--ease)}
+.seg{position:absolute;top:8px;font:500 10.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--t3);white-space:nowrap;text-decoration:none;transition:color .2s}
+.seg b{font-weight:500;color:var(--acc)}
+.seg:hover,.seg.on{color:var(--t1)}
+.seg .short{display:none}
+@media (max-width:1279px){.seg .full{display:none}.seg .short{display:inline}}  /* full era names need ~180px per segment */
+.band{position:absolute;bottom:15px;height:3px;background:var(--acc);opacity:0;transition:opacity .3s}
+.band.on{opacity:1}
+.kf{position:absolute;bottom:11px;width:11px;height:11px;margin-left:-5.5px;background:var(--bg);border:1px solid var(--t2);transition:background .2s,border-color .2s,transform .3s var(--ease)}
+.kf::before{content:"";position:absolute;inset:-8px -4px}  /* bigger hit area */
+.kf:hover{border-color:var(--acc);transform:scale(1.25)}
+.kf.on{background:var(--acc);border-color:var(--acc);transform:scale(1.25)}
+.kf .tip{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(var(--tx,-50%)) scale(.8);transform-origin:top;white-space:nowrap;font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--t1);background:var(--bg);border:1px solid var(--acc);padding:3px 7px;opacity:0;pointer-events:none;transition:opacity .2s}
+.kf:hover .tip,.kf:focus-visible .tip{opacity:1}
+@media (max-width:900px){
+  .trk{height:auto}
+  .track{position:static;opacity:1;transform:none;pointer-events:auto}
+  .trk-in{grid-template-columns:auto minmax(0,1fr);gap:14px}
+  .now span,.seg .short{display:none}  /* rail shows era numbers only; the readout names the project */
+  .now b{font-size:10.5px;letter-spacing:.04em}
+  .kf{width:8px;height:8px;margin-left:-4px;bottom:12.5px}
+  .kf::before{inset:-14px -3px}  /* taller tap target; main.js snaps a rail tap to the nearest marker */
+  .kf .tip{display:none}
+  .strip{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+  .cmp{scroll-snap-align:start}
+  .era-h{grid-template-columns:minmax(0,1fr)}
+  .tabs button{padding:0 10px;font-size:11.5px}
+  .stage>.prov{padding:0 12px 12px}
+}
 
 /* ---------- method ---------- */
 .ha{border:1px solid var(--rule2);margin-top:22px}
@@ -306,7 +394,7 @@ img{display:block;max-width:100%;height:auto}
 .spark path{fill:none;stroke:var(--mute);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .mt[data-st="warn"] .spark path,.mt[data-st="triggered"] .spark path{stroke:var(--acc)}
 .mt[data-st="stale"] .spark path{stroke:var(--dim)}
-.mt-l{grid-area:l;font-size:11px;color:var(--mute)}.mt-l span{white-space:nowrap}
+.mt-l{grid-area:l;font-size:11px;color:var(--mute)}
 .mt-n{grid-column:1/-1;font-size:11px;color:var(--mute);border-top:1px solid var(--line);padding-top:2px}
 @media (max-width:600px){
   #w-macro{padding:10px 10px 12px;gap:8px}
@@ -355,7 +443,10 @@ img{display:block;max-width:100%;height:auto}
   .ascore{grid-template-columns:1fr 1fr;gap:6px 28px}.ascore .ag{grid-template-columns:7.5em minmax(0,1fr) 2.2em 5.6em auto}
   .ag em{white-space:nowrap}
   #altBody{gap:8px}
-  .evgrid{grid-template-columns:1fr 1fr 1fr 1.5fr;gap:12px 24px}.evgrid .hbars{gap:6px}
+  /* three bar columns side by side, the top-events list full width below in two columns: short enough for a 720px-tall stacked card */
+  .evgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}.evgrid .hbars{gap:6px}
+  .evgrid .hb{grid-template-columns:4.4em minmax(16px,1fr) 2.8em;gap:8px}
+  .evgrid>div:last-child{grid-column:1/-1}.evgrid .news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
   .evgrid .news div{padding:1px 0}
 }
 .demo p.mono{font-size:12px;line-height:1.6;margin-top:0} /* .card p leaks 15px into demo notes */
@@ -519,19 +610,13 @@ img{display:block;max-width:100%;height:auto}
   .hero{padding-top:12px}
   .who h1{font-size:40px}
   .stmt{font-size:19px}
-  .loghead{margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .loghead div{padding:8px 8px 7px}
-  .loghead b{font-size:20px}
-  .loghead .lbl{font-size:10px;letter-spacing:.04em}
-  .loghead div:nth-child(4){border-left:0;padding-left:0}
-  .loghead div:nth-child(n+4){border-top:1px solid var(--rule)}
-  .sec{padding-top:40px}
+              .sec{padding-top:40px}
   .sec-h h2{font-size:24px}
   .sec-h{padding-bottom:12px}
   .sec-h .bul,.ha-h .bul{font-size:13.5px;line-height:1.6}
   .mr li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
   .mr .tr{grid-column:1}
-  .mr svg,.mr .d{display:none}
+  .mr svg{display:none}
   .obs{padding:14px 12px}
   .demo{padding:12px}
   .pond{height:220px}

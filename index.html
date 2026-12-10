@@ -44,12 +44,14 @@ document.documentElement.classList.add("js-pending");setTimeout(()=>document.doc
     <div class="tgs"><button class="tg" id="langBtn" type="button">EN</button><button class="tg" id="themeBtn" type="button"></button></div>
   </div>
 </header>
+<!-- floating project timeline (js/main.js buildTrack): zero-height sticky anchor; desktop = hidden overlay that peeks / flashes, phone = pinned bar -->
+<div class="trk"><nav class="track" id="track"><div class="wrap trk-in"><p class="now" id="now"></p><div class="rail" id="rail"></div></div></nav></div>
 
 <main id="main">
   <section class="hero wrap" aria-labelledby="name">
     <div class="hero-g">
       <div class="who">
-        <p class="lbl" id="span"></p>
+        <p class="lbl">§01 · Profile</p>
         <h1 id="name">Brock Chen</h1>
         <p class="stmt" id="stmt"></p>
         <p class="lede" id="lede"></p>
@@ -67,11 +69,10 @@ document.documentElement.classList.add("js-pending");setTimeout(()=>document.doc
         <figcaption><ul class="cap" id="cap"></ul></figcaption>
       </figure>
     </div>
-    <div class="loghead" id="loghead"></div>
   </section>
 
   <section class="sec wrap" id="obs" aria-labelledby="obsT">
-    <div class="sec-h"><p class="lbl">§02 · Projects</p><h2 id="obsT" data-u="obsT"></h2><ul class="bul" id="obsS"></ul></div>
+    <div class="sec-h"><p class="lbl">§02 · Projects</p><h2 id="obsT" data-u="obsT"></h2></div>
     <div id="obsList"></div>
   </section>
 

@@ -171,4 +171,4 @@ async function kaRun(topic){
     kaBusy=false;btn.classList.remove("go");
   }catch(e){if(e!==0)throw e}
 }
-document.fonts.ready.then(()=>kaDraw());  // re-measure labels once the real fonts are in
+addEventListener("DOMContentLoaded",()=>document.fonts.ready.then(()=>kaDraw()));  // re-measure labels once the real fonts are in (after main.js has defined $)

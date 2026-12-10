@@ -4,38 +4,42 @@
 function initField(){
   const cv=$("#cv"),cx=cv.getContext("2d"),box=$("#field"),tip=$("#tip");
   const MONO='"JetBrains Mono","Noto Sans TC",monospace';
-  const WEIGHT=[.32,.2,.22,.26];  // ponytail: band widths are a layout choice, the caption says the axis is per-era, not linear
   const AI_ERAS=[2,3];            // e3 AI-native, e4 civic: where the five-role method applies
   let W=0,H=0,G=null,t0=performance.now(),raf=0,visible=true,tipI=-1;
   function layout(){
     W=box.clientWidth;H=box.clientHeight;if(!W)return;const dpr=Math.min(devicePixelRatio||1,2);
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0);
     const l=24,r=12,span=W-l-r;let x=l;
-    const bands=ERAS.map((e,i)=>{const w=span*WEIGHT[i],ms=e.items.map(p=>toMs(p.d)),b={x0:x,x1:x+w,lo:Math.min(...ms),hi:Math.max(...ms)};x+=w;return b});
-    const lane={A:H*.58,B:H*.72,C:H*.86};
-    const raw=ALL.map(o=>{const b=bands[o.ei],f=b.hi>b.lo?(o.ms-b.lo)/(b.hi-b.lo):.5;
-      return {...o,x:b.x0+(b.x1-b.x0)*(.14+.72*f),y:lane[o.p.t],r:o.c?3+Math.sqrt(o.c)/3:3.5}});
+    // one equal segment per era; inside it, points are evenly spaced in date order (ALL is date-sorted)
+    const bands=ERAS.map(()=>{const b={x0:x,x1:x+span/ERAS.length};x=b.x1;return b});
+    const axis=H-22,lane={A:axis*.66,B:axis*.8,C:axis*.92};
+    const raw=ALL.map(o=>{const b=bands[o.ei],same=ALL.filter(q=>q.ei===o.ei),n=same.length,f=n>1?same.indexOf(o)/(n-1):.5;
+      return {...o,x:b.x0+(b.x1-b.x0)*(.1+.8*f),y:lane[o.p.t],r:o.c?3+Math.sqrt(o.c)/3:3.5}});
     // nudge points that share a date and row so none hides another
     const off=[0,-14,14,-28,28];
     const placed=raw.reduce((acc,p)=>{const k=acc.filter(q=>q.p.t===p.p.t&&Math.abs(q.x-p.x)<14).length;return [...acc,{...p,y:p.y+off[k%off.length]}]},[]);
     const nx0=bands[2].x0+16,nx1=W-r-16;
     const nodes=PIPE.en.map((_,i)=>({x:nx0+(nx1-nx0)*i/4,y:H*(.34-.12*Math.sin(Math.PI*i/4))}));
-    // debug-view code labels: greedy placement, first of right/above/below/left that hits no point and no earlier label
+    // debug-view code labels: greedy placement, first of right/above/below/left that hits no point and no earlier label;
+    // if "CODE commits" fits nowhere, try the bare code, else drop the label (narrow fields)
     cx.font=`500 9px ${MONO}`;
-    const boxes=placed.map(p=>[p.x-p.r-1,p.y-p.r-1,p.x+p.r+1,p.y+p.r+1]),hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
-    const pts=placed.map(p=>{const s=p.c?`${p.p.code} ${p.c}`:p.p.code,w=cx.measureText(s).width;
-      const cxm=Math.min(Math.max(p.x,w/2+2),W-w/2-2);
-      const cand=[[p.x+p.r+4,p.y+3.5,"left"],[cxm,p.y-p.r-5,"center"],[cxm,p.y+p.r+11,"center"],[p.x-p.r-4,p.y+3.5,"right"]];
-      const bx=([x,y,a])=>{const x0=a==="left"?x:a==="center"?x-w/2:x-w;return [x0,y-8,x0+w,y+1]};
-      const pick=cand.find(c=>{const b=bx(c);return b[0]>=0&&b[2]<=W&&!boxes.some(o=>hit(b,o))})||cand[0];
-      boxes.push(bx(pick));return {...p,lab:[s,...pick]}});
-    G={l,r,bands,lane,pts,nodes,axis:H-22};
-    $("#pts").innerHTML=pts.map((p,i)=>`<button class="pt" type="button" data-i="${i}" style="left:${p.x}px;top:${p.y}px" aria-label="${p.obs} · ${p.p.code} · ${p.p.d} · ${strip(p.p[lang][0])}"></button>`).join("");
+    // obstacles: points, the row letters (x=6) and debug tier labels (x=16) at the left edge, and the axis band with its era names
+    const rowLabs=Object.entries(lane).flatMap(([k,y])=>[[4,y-5,14,y+5],[14,y-17,18+cx.measureText(T[lang].tierShort[k]).width,y-6]]);
+    const boxes=[...placed.map(p=>[p.x-p.r-1,p.y-p.r-1,p.x+p.r+1,p.y+p.r+1]),...rowLabs,[0,axis-2,W,H]],hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+    const pts=placed.map(p=>{
+      for(const s of p.c?[`${p.p.code} ${p.c}`,p.p.code]:[p.p.code]){const w=cx.measureText(s).width,cxm=Math.min(Math.max(p.x,w/2+2),W-w/2-2);
+        const cand=[[p.x+p.r+4,p.y+3.5,"left"],[cxm,p.y-p.r-5,"center"],[cxm,p.y+p.r+11,"center"],[p.x-p.r-4,p.y+3.5,"right"]];
+        const bx=([x,y,a])=>{const x0=a==="left"?x:a==="center"?x-w/2:x-w;return [x0-2,y-8,x0+w+2,y+1]};
+        const pick=cand.find(c=>{const b=bx(c);return b[0]>=0&&b[2]<=W&&!boxes.some(o=>hit(b,o))});
+        if(pick){boxes.push(bx(pick));return {...p,lab:[s,...pick]}}}
+      return {...p,lab:null}});
+    G={l,r,bands,lane,pts,nodes,axis};
+    $("#pts").innerHTML=pts.map((p,i)=>`<button class="pt" type="button" data-i="${i}" style="left:${p.x}px;top:${p.y}px" aria-label="${p.obs} · ${p.p.code} · ${strip(p.p[lang][0])}"></button>`).join("");
     $$("#pts .pt").forEach(b=>{const show=()=>showTip(+b.dataset.i);b.onmouseenter=show;b.onfocus=show;b.onmouseleave=hideTip;b.onblur=hideTip;
       b.onclick=()=>{show();jumpTo(G.pts[+b.dataset.i].id)}});
     draw(performance.now());
   }
-  function showTip(i){tipI=i;const p=G.pts[i];$("b",tip).textContent=`${p.obs} · ${p.p.code} · ${p.p.d}`;$("span",tip).textContent=strip(p.p[lang][0]);
+  function showTip(i){tipI=i;const p=G.pts[i];$("b",tip).textContent=`${p.obs} · ${p.p.code}`;$("span",tip).textContent=strip(p.p[lang][0]);
     tip.classList.add("on");const w=tip.offsetWidth;tip.style.left=Math.min(Math.max(p.x,w/2+4),W-w/2-4)+"px";tip.style.top=p.y+"px";if(RM.matches||!visible)draw(performance.now())}
   function hideTip(){tipI=-1;tip.classList.remove("on");if(RM.matches)draw(performance.now())}
   const lerp=(a,b,u)=>a+(b-a)*u, clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
@@ -45,15 +49,13 @@ function initField(){
     const {l,bands,pts,nodes,axis,lane}=G,still=RM.matches;
     const t=now-t0,rv=still?1:clamp(t/2400),cur=l+rv*(W-l-G.r+40),net=still?1:clamp((t-2400)/700);
     cx.clearRect(0,0,W,H);
-    // axis, era ticks and the breaks between per-era scales
+    // axis, era ticks; each segment is labelled with its era name (short name when the full one does not fit)
     cx.strokeStyle=C.rule;cx.lineWidth=1;cx.beginPath();cx.moveTo(l,axis+.5);cx.lineTo(W-G.r,axis+.5);cx.stroke();
-    bands.forEach((b,i)=>{
+    bands.forEach((b,i)=>{const e=ERAS[i],room=b.x1-b.x0-10;
       cx.beginPath();cx.moveTo(Math.round(b.x0)+.5,axis-4);cx.lineTo(Math.round(b.x0)+.5,axis+4);cx.stroke();
-      txt(ERAS[i].yr.split(" - ")[0],b.x0+4,axis+15,C.t3,10);
-      if(i)txt("//",b.x0,axis+3.5,C.t3,9,"center");
+      cx.font=`500 10px ${MONO}`;const nm=cx.measureText(e[lang][0]).width<=room?e[lang][0]:e.sh[lang];
+      txt(nm,b.x0+5,axis+15,C.t2,10);
     });
-    cx.font=`500 10px ${MONO}`;const endL=ERAS[ERAS.length-1].yr.split(" - ")[1],lastL=ERAS[ERAS.length-1].yr.split(" - ")[0];
-    if(bands[3].x0+4+cx.measureText(lastL).width+8<W-G.r-cx.measureText(endL).width)txt(endL,W-G.r,axis+15,C.t3,10,"right");
     Object.entries(lane).forEach(([k,y])=>txt(k,6,y+3.5,C.t3,10));
     // debug view: era boundaries, counts, commit totals, row rules
     if(fieldOn){
@@ -98,7 +100,7 @@ function initField(){
       cx.globalAlpha=a;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);
       const hot=i===tipI;
       if(p.c){cx.fillStyle=hot?C.acc:C.t1;cx.fill()}else{cx.strokeStyle=hot?C.acc:C.t1;cx.lineWidth=1.2;cx.stroke();cx.lineWidth=1}
-      if(fieldOn){const [s,x,y,al]=p.lab;txt(s,x,y,C.t2,9,al)}
+      if(fieldOn&&p.lab){const [s,x,y,al]=p.lab;txt(s,x,y,C.t2,9,al)}
       cx.globalAlpha=1;
     });
     if(rv<1){cx.strokeStyle=C.acc;cx.globalAlpha=.7;cx.beginPath();cx.moveTo(Math.round(cur)+.5,6);cx.lineTo(Math.round(cur)+.5,axis);cx.stroke();cx.globalAlpha=1}
@@ -108,7 +110,7 @@ function initField(){
   new IntersectionObserver(es=>{visible=es[0].isIntersecting;schedule()}).observe(box);
   document.addEventListener("visibilitychange",schedule);
   RM.addEventListener("change",()=>{draw(performance.now());schedule()});
-  new ResizeObserver(()=>layout()).observe(box);
+  new ResizeObserver(()=>{hideTip();tip.style.left="";layout()}).observe(box);  // a tip left at the old width would overflow a narrower page
   document.fonts.ready.then(()=>draw(performance.now()));
   schedule();
   return {layout,draw:()=>draw(performance.now()),hideTip};

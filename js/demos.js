@@ -383,7 +383,7 @@ function renderMACRO(){
     <div class="mgroups">${S.groups.map(g=>`<div class="mg"><h4>${g[lang]}</h4><div class="mtiles">${S.rows.filter(r=>r.g===g.id).map(r=>`
       <div class="mt" data-st="${r.st}"><span class="mt-h">${r[lang]}</span><em class="mt-s">${D.st[r.st]}</em>
         <b class="mt-v">${fmt(r)}</b>${sparkline(r.sp)}
-        <span class="mt-l"><i>${D.line}</i> ${lang==="zh"?r.tzh:r.ten}${r.asof?` <span>${r.asof}</span>`:""}</span>
+        <span class="mt-l"><i>${D.line}</i> ${lang==="zh"?r.tzh:r.ten}</span>
         ${r.nzh?`<div class="mt-n">${lang==="zh"?r.nzh:r.nen}</div>`:""}</div>`).join("")}</div></div>`).join("")}</div>
     <p class="mono">${D.note}</p>`;
 }
