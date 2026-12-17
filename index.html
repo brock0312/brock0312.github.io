@@ -26,6 +26,7 @@ document.documentElement.classList.add("js-pending");setTimeout(()=>document.doc
 <link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/e1.css">
 <!-- the page shell is filled in by these scripts: render-blocking (Chromium) + defer keeps the empty shell from painting first and shifting (CLS) -->
 <script src="data/content.js" defer blocking="render"></script>
 <script src="data/snapshots/macro-radar.js" defer blocking="render"></script>
@@ -35,6 +36,7 @@ document.documentElement.classList.add("js-pending");setTimeout(()=>document.doc
 <script src="js/field.js" defer blocking="render"></script>
 <script src="js/pond.js" defer blocking="render"></script>
 <script src="js/main.js" defer blocking="render"></script>
+<script src="js/e1.js" defer blocking="render"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-u="skip">跳到主要內容</a>
@@ -81,6 +83,13 @@ document.documentElement.classList.add("js-pending");setTimeout(()=>document.doc
     <div id="kb"></div>
   </section>
 </main>
+
+<!-- era-1 demo panel (js/e1.js): flies out of a card's demo button; one panel shared by the six cards -->
+<dialog class="dlg" id="dlg" aria-labelledby="dlgT">
+  <div class="dlg-h"><p class="lbl" id="dlgT"></p><div class="dlg-tabs" id="dlgTabs" role="tablist"></div><button class="tg dlg-x" id="dlgX" type="button"><span aria-hidden="true"><span class="k">ESC </span>×</span></button></div>
+  <div class="dlg-b"><div class="demo" id="demo" role="tabpanel"></div></div>
+  <footer class="prov dlg-f" id="dlgF"></footer>
+</dialog>
 
 <footer class="foot wrap" id="contact">
   <p class="lbl">§04 · Contact</p>

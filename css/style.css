@@ -99,7 +99,7 @@ img{display:block;max-width:100%;height:auto}
 /* ---------- project log ---------- */
 #obsList{padding-top:20px}
 .obs{border:1px solid var(--rule2);background:var(--bg);padding:18px clamp(14px,2vw,24px) 16px;margin-bottom:28px}
-.obs,.era,.stage{scroll-margin-top:64px}  /* clears the floating timeline (52px) on jumps */
+.obs,.era{scroll-margin-top:64px}  /* clears the floating timeline (52px) on jumps */
 .obs:last-child{margin-bottom:0}
 /* eras 2-4: stacked cards, one .stack per era (so they unstick before the next era). Each card sticks 12px lower than
    the one before; the marker <i> before card i+1 scrolls normally, and card i recedes from when that marker enters
@@ -188,7 +188,7 @@ img{display:block;max-width:100%;height:auto}
 .era-h h3{font:300 clamp(22px,2.2vw,30px)/1.2 var(--sans);letter-spacing:-.01em}
 :lang(zh-Hant) .era-h h3{letter-spacing:.02em}
 .era-h p{color:var(--t2)}
-/* era 1: compact cards (3-up sheet; phone = snap strip) + one tabbed demo stage */
+/* era 1: compact cards (3-up sheet; phone = snap strip); each demo button launches the panel in css/e1.css */
 .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .cmp{display:flex;flex-direction:column;gap:8px;margin:0;transition:border-color .2s}
 .cmp .obs-h{margin-bottom:2px}
@@ -200,15 +200,6 @@ img{display:block;max-width:100%;height:auto}
 .acts .go{margin-top:0}
 .try{background:none;color:var(--t1);cursor:pointer}
 @media (hover:hover){.cmp:hover{border-color:var(--acc)}.cmp:hover .big{color:var(--acc)}}
-.stage{margin-top:20px;border:1px solid var(--rule2)}
-.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
-.tabs button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:none;border:0;border-right:1px solid var(--rule);color:var(--t2);font:500 12px var(--mono);letter-spacing:.04em;cursor:pointer}
-.tabs button span{font-size:10.5px;color:var(--t3)}
-.tabs button:hover{color:var(--t1)}
-.tabs button[aria-selected=true]{color:var(--acc);box-shadow:inset 0 -2px 0 var(--acc)}
-.tabs button[aria-selected=true] span{color:var(--acc)}
-.stage>.shell{border:0}
-.stage>.prov{margin:0;padding:0 20px 14px}
 
 /* ---------- floating project timeline ---------- */
 /* .trk is a zero-height sticky anchor after the header: the bar sits under the header at the top of the page and at the
@@ -253,8 +244,6 @@ body:has(main :focus-visible) .track.flash:not(:hover,:focus-within,.peek){opaci
   .strip{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
   .cmp{scroll-snap-align:start}
   .era-h{grid-template-columns:minmax(0,1fr)}
-  .tabs button{padding:0 10px;font-size:11.5px}
-  .stage>.prov{padding:0 12px 12px}
 }
 
 /* ---------- method ---------- */

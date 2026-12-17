@@ -33,8 +33,8 @@ const U={
     figT:"開發時間軸",field:"除錯模式",
     cap:["點＝專案，依時代分段排列","A 線上／B 示範／C 導覽","點越大 commits 越多；空心＝無紀錄","AI 段的五個角色＝派工路由（示意）"],
     obsT:"專案紀錄",trk:"專案時間軸",src:"來源",date:"技術棧取自本機 repo",
-    fao:"產量資料：FAO",ds:{"solana-token-analysis":"資料：Arkham Intelligence API","altcoin-monitor":"資料：幣安日 K 線","civic-lens":"資料：官方出處"},pub:"公開資料：FRED、Treasury、SEC",demo:"互動示範",shots:"實際畫面",mrAll:"展開全部 18 個指標",
-    routing:"派工路由（示意）",rain:"降水",rainA:"降水：雨量 {n}/5",rainOff:"已依「減少動態」設定停用降雨",pondL:"專案泡泡：每個泡泡一個專案。Tab 選取，Enter 前往；點水面加一滴雨",stack:"技術",shotN:"畫面"},
+    fao:"產量資料：FAO",ds:{"solana-token-analysis":"資料：Arkham Intelligence API","altcoin-monitor":"資料：幣安日 K 線","civic-lens":"資料：官方出處"},pub:"公開資料：FRED、Treasury、SEC",shots:"實際畫面",mrAll:"展開全部 18 個指標",
+    routing:"派工路由（示意）",rain:"降水",rainA:"降水：雨量 {n}/5",rainOff:"已依「減少動態」設定停用降雨",pondL:"專案泡泡：每個泡泡一個專案。Tab 選取，Enter 前往；點水面加一滴雨",stack:"技術",shotN:"畫面",close:"關閉示範（Esc）",tabs:"切換專案示範"},
   en:{skip:"Skip to content",brand:"Dev log",lang:"中文",langA:"中文：切換為中文",theme:{dark:"Dark",light:"Light"},themeA:{dark:"Dark theme",light:"Light theme"},
     bul:{
       pos:["Built as a business analyst at an F&B software company","Interactive Python dashboard","Monthly sales by brand and store","Payment mix by region","Demo data, not real operating figures"],
@@ -64,8 +64,8 @@ const U={
     figT:"Build timeline",field:"Debug view",
     cap:["Point = project, grouped by era","A live / B demo / C tour","Bigger = more commits; hollow = none recorded","Five roles in the AI era = routing (illustrative)"],
     obsT:"Project log",trk:"Project timeline",src:"Source",date:"Stack from the local repo",
-    fao:"Output data: FAO",ds:{"solana-token-analysis":"Data: Arkham Intelligence API","altcoin-monitor":"Data: Binance daily candles","civic-lens":"Data: official sources"},pub:"Public data: FRED, Treasury, SEC",demo:"Interactive demo",shots:"Real screens",mrAll:"Show all 18 indicators",
-    routing:"routing (illustrative)",rain:"Rain",rainA:"Rain: level {n} of 5",rainOff:"Rain is off (reduced motion)",pondL:"Project bubbles: one per project. Tab to pick, Enter to jump; click the water to add a drop",stack:"Stack",shotN:"Screen"}
+    fao:"Output data: FAO",ds:{"solana-token-analysis":"Data: Arkham Intelligence API","altcoin-monitor":"Data: Binance daily candles","civic-lens":"Data: official sources"},pub:"Public data: FRED, Treasury, SEC",shots:"Real screens",mrAll:"Show all 18 indicators",
+    routing:"routing (illustrative)",rain:"Rain",rainA:"Rain: level {n} of 5",rainOff:"Rain is off (reduced motion)",pondL:"Project bubbles: one per project. Tab to pick, Enter to jump; click the water to add a drop",stack:"Stack",shotN:"Screen",close:"Close demo (Esc)",tabs:"Switch project demo"}
 };
 let lang="zh",fieldOn=false;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -103,9 +103,7 @@ function renderHero(){
 }
 
 /* ---------- project log: one section per era, laid out per ERAS[].layout ---------- */
-const DEMOS={pos:renderPOS,crw:renderCRW,bdg:renderBDG,knn:renderKNN,lin:renderLIN,l2:renderL2};  // era-1 demos (js/demos.js)
 const shotIx={};
-let demoTab="pos";
 function head(o){return `<header class="obs-h"><span class="lbl">${[o.obs,o.p.code,o.p.st].join(" · ")}</span><span class="lbl">${o.e.sh[lang]} · ${T[lang].tierShort[o.p.t]}</span></header>`}
 function prov(srcs){return `<footer class="prov">${srcs.map(s=>`<span class="src"><span>${U[lang].src}</span><span>${s}</span></span>`).join("")}</footer>`}
 function entry(o,left,evidence,srcs){
@@ -121,12 +119,6 @@ function shots(key,files,alts,caps){
   return `<div class="shots" data-shots="${key}"><figure><a href="${files[i]}" target="_blank" rel="noopener"><img src="${files[i]}" alt="${alts[i]}" width="1600" height="1000" loading="lazy"></a>
       ${caps[i]?`<figcaption>${caps[i]}</figcaption>`:""}</figure>
     <div class="thumbs" role="group" aria-label="${U[lang].shots}">${files.map((f,j)=>`<button type="button" data-j="${j}" aria-pressed="${j===i}" aria-label="${U[lang].shotN} ${j+1}: ${alts[j]}"><img src="${f}" alt="" width="1600" height="1000" loading="lazy"></button>`).join("")}</div></div>`;
-}
-// era-1 demo stage: one tabpanel shared by the six compact cards
-function renderDemo(){
-  $$("#stage [role=tab]").forEach(b=>{const on=b.dataset.demo===demoTab;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
-  const el=$("#demo");el.setAttribute("aria-labelledby","tab-"+demoTab);DEMOS[demoTab](el);
-  if(curEl?.id==="stage")setActive(curEl);
 }
 function renderObs(){
   const u=U[lang],t=T[lang];
@@ -148,15 +140,13 @@ function renderObs(){
     const left=u.bul.pb[p.k]?`<ul class="bul">${bul(u.bul.pb[p.k])}</ul>`:`<p>${p[lang][1]}</p>`;
     return entry(o,`${left}${stk(p)}${link(p)}`,ev,[u.ds[p.k]||"",u.date].filter(Boolean));
   };
-  // era 1: compact card (big code, bullets, links, "try" button that opens its tab in the shared stage)
+  // era 1: compact card (big code, bullets, links, demo button that launches the demo panel, js/e1.js)
   const card=o=>{const p=o.p;
     return `<article class="obs cmp" id="${o.id}" aria-labelledby="${o.id}-t"><header class="obs-h"><span class="lbl">${o.obs}</span><span class="lbl">${t.tierShort[p.t]}</span></header>
       <p class="big" aria-hidden="true">${p.code}</p><h4 class="ttl" id="${o.id}-t">${p[lang][0]}</h4><ul class="bul">${bul(p.k==="POS dashboard"?u.bul.pos:u.bul.pb[p.k])}</ul>
-      <p class="lbl">${p.st}</p><div class="acts">${link(p)}<button class="go try" type="button" data-demo="${p.demo}">${t.try} ↓</button></div></article>`};
+      <p class="lbl">${p.st}</p><div class="acts">${link(p)}<button class="go try" type="button" data-demo="${p.demo}" aria-haspopup="dialog" aria-controls="dlg" aria-expanded="false">${t.try} <span class="rk" aria-hidden="true">↑</span></button></div></article>`};
   const layout={
-    strip:os=>`<div class="strip">${os.map(card).join("")}</div>
-      <div class="stage" id="stage"><div class="tabs" role="tablist" aria-label="${u.demo}">${os.map(o=>`<button type="button" role="tab" id="tab-${o.p.demo}" aria-controls="demo" data-demo="${o.p.demo}" aria-selected="false" tabindex="-1"><span>${o.obs}</span>${t.dmTab[o.p.demo]}</button>`).join("")}</div>
-      <div class="shell"><div class="demo" id="demo" role="tabpanel"></div></div>${prov([u.date])}</div>`,
+    strip:os=>`<div class="strip">${os.map(card).join("")}</div>`,
     // eras 2-4: sticky card stack, one per era; the marker before each card drives the previous card's recede (positional --card-n names, see CSS)
     stack:os=>`<div class="stack">${os.map((o,n)=>`<i class="mark" aria-hidden="true" style="view-timeline-name:--card-${n}"></i>`
       +full(o).replace('class="obs"',`class="obs" style="--index:${n}${n<os.length-1?`;--next:--card-${n+1}`:""}"`)).join("")}</div>`
@@ -165,22 +155,13 @@ function renderObs(){
     ${layout[e.layout==="strip"?"strip":"stack"](PAGE.filter(o=>o.e===e))}</section>`).join("");
   const list=$("#obsList");
   list.onclick=e=>{
-    // demo tabs and the cards' "try" buttons pick the stage tab; "try" also brings the stage into view
-    const d=e.target.closest("[data-demo]");
-    if(d){demoTab=d.dataset.demo;renderDemo();
-      if(d.classList.contains("try")){$("#stage").scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"start"});$("#tab-"+demoTab).focus({preventScroll:true})}
-      return}
     // thumbnails swap the main screen (re-render just that viewer, keep focus on the pressed thumb)
     const b=e.target.closest(".thumbs button");if(!b)return;
     const box=b.closest("[data-shots]"),key=box.dataset.shots,j=+b.dataset.j;shotIx[key]=j;
     const host=box.parentElement;
     const o=ALL.find(x=>x.id===key);host.innerHTML=shots(key,o.p.img,o.p.img.map((_,k)=>`${o.p[lang][0]} ${k+1}`),o.p.img.map(()=>""));
     host.querySelector(`.thumbs [data-j="${j}"]`).focus()};
-  // tablist keyboard: arrows / Home / End move and activate (roving tabindex)
-  list.onkeydown=e=>{const b=e.target.closest('[role="tab"]');if(!b)return;
-    const tabs=[...b.parentElement.children],i=tabs.indexOf(b),j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];if(j==null)return;
-    e.preventDefault();const n=tabs[(j+tabs.length)%tabs.length];n.click();n.focus()};
-  renderDemo();renderTPSI();renderSOL();renderALT();renderMACRO();renderTour("cip",u.bul.cipSteps.map(b=>`<ul class="bul">${bul(b)}</ul>`));renderTour("logos");renderTour("tp");
+  renderTPSI();renderSOL();renderALT();renderMACRO();renderTour("cip",u.bul.cipSteps.map(b=>`<ul class="bul">${bul(b)}</ul>`));renderTour("logos");renderTour("tp");
 }
 
 /* ---------- floating project timeline: one segment per era, one keyframe per project in page order ---------- */
@@ -199,22 +180,29 @@ function buildTrack(){
 // desktop: flash the hidden bar for 1.5s when the current project changes
 function flash(){if(!deskMQ.matches)return;const tr=$("#track");tr.classList.add("flash");clearTimeout(flashT);flashT=setTimeout(()=>tr.classList.remove("flash"),1500)}
 function setActive(el,quiet){
-  const id=el?.id==="stage"?PAGE.find(o=>o.p.demo===demoTab).id:el?.id,o=id&&ALL.find(x=>x.id===id);
+  const id=el?.id,o=id&&ALL.find(x=>x.id===id);
   $$("#rail .kf").forEach(k=>{const on=k.dataset.p===o?.id;k.classList.toggle("on",on);on?k.setAttribute("aria-current","location"):k.removeAttribute("aria-current")});
   $$("#rail .seg,#rail .band").forEach(b=>b.classList.toggle("on",b.dataset.e===o?.e.id));
   $("#rail .prog").style.transform=`scaleX(${o?posOf(o)/100:0})`;
   $("#now").innerHTML=o?`<b>${o.obs} · ${o.p.code}</b><span>${strip(o.p[lang][0])}</span>`:`<b>${U[lang].obsT}</b>`;
   const nid=o?o.id:null;if(nid!==lastActive){lastActive=nid;if(o&&!quiet)flash()}
 }
+// phone: era-1 cards sit in a horizontal strip, so the current one is the card most in view inside it (not the last one touching it)
+function stripPick(){const s=$(".strip"),r=s.getBoundingClientRect();
+  return $$(".cmp",s).map(c=>{const q=c.getBoundingClientRect();return [Math.min(q.right,r.right)-Math.max(q.left,r.left),c]}).reduce((a,b)=>b[0]>a[0]?b:a)[1]}
 // the project crossing the middle band of the viewport is current (stacked cards: the topmost one); hero = none
 function observe(){
   io?.disconnect();const band=new Set();
   io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?band.add(e.target):band.delete(e.target));
     if(hoverMQ.matches&&$(".strip .cmp:hover,.strip .cmp :focus-visible"))return;  // pointer hover / keyboard focus in an era-1 card owns the marker (not focus a jump left on the card itself)
-    const top=$$(".obs,#stage").filter(n=>band.has(n)).at(-1);
+    let top=$$(".obs").filter(n=>band.has(n)).at(-1);
+    if(top?.classList.contains("cmp")&&!deskMQ.matches)top=stripPick();
     if(top){curEl=top;setActive(top)}else if(band.has($(".hero"))){curEl=null;setActive(null)}
   },{rootMargin:"-45% 0px -50% 0px"});
-  $$(".obs,#stage,.hero").forEach(n=>io.observe(n));
+  $$(".obs,.hero").forEach(n=>io.observe(n));
+  // swiping the phone strip changes the current card without any vertical crossing; scrollend settles on the snapped card
+  const swipe=()=>{if(!deskMQ.matches&&curEl?.classList.contains("cmp")){curEl=stripPick();setActive(curEl)}};
+  ["scroll","scrollend"].forEach(t=>$(".strip").addEventListener(t,swipe,{passive:true}));
 }
 // era-1 cards sit side by side on desktop, so hover / keyboard focus picks the marker there
 ["mouseover","focusin"].forEach(t=>document.addEventListener(t,e=>{const c=e.target.closest?.(".strip .cmp");
