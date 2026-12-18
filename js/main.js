@@ -91,7 +91,11 @@ function jumpTo(id){const el=document.getElementById(id);if(!el)return;
   if(cs.position==="sticky"&&mark?.classList.contains("mark"))scrollTo({top:mark.getBoundingClientRect().top+scrollY-parseFloat(cs.top),behavior:RM.matches?"auto":"smooth"});
   else el.scrollIntoView({behavior:RM.matches?"auto":"smooth",block:"start"});
   el.tabIndex=-1;el.focus({preventScroll:true});
+  if(el.classList.contains("obs")){pin=el;curEl=el;setActive(el)}  // the readout names the target at once and holds it through the smooth scroll
   if(deskMQ.matches){clearTimeout(awayT);$("#track").classList.add("away")}}  // every jump (timeline, hero point, pond bubble): keep the bar off the landing card
+// a jump pins the readout until the user scrolls or acts again (capture: runs before the key / click that starts the next jump)
+let pin=null;
+["wheel","touchstart","pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{pin=null},{capture:true,passive:true}));
 
 /* ---------- hero copy ---------- */
 function renderHero(){
@@ -190,18 +194,20 @@ function setActive(el,quiet){
 // phone: era-1 cards sit in a horizontal strip, so the current one is the card most in view inside it (not the last one touching it)
 function stripPick(){const s=$(".strip"),r=s.getBoundingClientRect();
   return $$(".cmp",s).map(c=>{const q=c.getBoundingClientRect();return [Math.min(q.right,r.right)-Math.max(q.left,r.left),c]}).reduce((a,b)=>b[0]>a[0]?b:a)[1]}
+const nearBand=a=>{const mid=innerHeight*.475;return a.reduce((b,n)=>{const r=n.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-mid);return d<b[0]-1?[d,n]:b},[Infinity,null])[1]};
 // the project crossing the middle band of the viewport is current (stacked cards: the topmost one); hero = none
 function observe(){
   io?.disconnect();const band=new Set();
   io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?band.add(e.target):band.delete(e.target));
-    if(hoverMQ.matches&&$(".strip .cmp:hover,.strip .cmp :focus-visible"))return;  // pointer hover / keyboard focus in an era-1 card owns the marker (not focus a jump left on the card itself)
+    if(pin||hoverMQ.matches&&$(".strip .cmp:hover,.strip .cmp :focus-visible"))return;  // a jump target, or pointer hover / keyboard focus in an era-1 card, owns the marker (not focus a jump left on the card itself)
     let top=$$(".obs").filter(n=>band.has(n)).at(-1);
-    if(top?.classList.contains("cmp")&&!deskMQ.matches)top=stripPick();
+    // era 1: desktop grid rows can both cross the band, so take the card whose centre is nearest it (leftmost of a row); phone: the strip pick
+    if(top?.classList.contains("cmp"))top=deskMQ.matches?nearBand($$(".strip .cmp").filter(n=>band.has(n))):stripPick();
     if(top){curEl=top;setActive(top)}else if(band.has($(".hero"))){curEl=null;setActive(null)}
   },{rootMargin:"-45% 0px -50% 0px"});
   $$(".obs,.hero").forEach(n=>io.observe(n));
   // swiping the phone strip changes the current card without any vertical crossing; scrollend settles on the snapped card
-  const swipe=()=>{if(!deskMQ.matches&&curEl?.classList.contains("cmp")){curEl=stripPick();setActive(curEl)}};
+  const swipe=()=>{if(!pin&&!deskMQ.matches&&curEl?.classList.contains("cmp")){curEl=stripPick();setActive(curEl)}};
   ["scroll","scrollend"].forEach(t=>$(".strip").addEventListener(t,swipe,{passive:true}));
 }
 // era-1 cards sit side by side on desktop, so hover / keyboard focus picks the marker there

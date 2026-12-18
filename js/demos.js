@@ -219,7 +219,8 @@ function renderPOS(el){
     const ser=[0,1,2].map(m=>salesSeries(demoState.b,demoState.s,m)), max=Math.max(...ser.flat())*1.1;
     const X=i=>48+i*(500/(MONTHS.length-1)), Y=v=>170-v/max*155;
     let g=[0,.5,1].map(f=>`<line class="grid" x1="48" x2="548" y1="${Y(max*f)}" y2="${Y(max*f)}"/><text class="ax" x="0" y="${Y(max*f)+3}">${Math.round(max*f/1000)}k</text>`).join("");
-    g+=MONTHS.map((m,i)=>i%3===0?`<text class="ax" x="${X(i)-18}" y="186">${m}</text>`:"").join("");
+    // last label ends at its tick, so it stays inside the viewBox
+    g+=MONTHS.map((m,i)=>i%3===0?`<text class="ax" ${i===MONTHS.length-1?`x="${X(i)}" text-anchor="end"`:`x="${X(i)-18}"`} y="186">${m}</text>`:"").join("");
     g+=ser.map((s,k)=>`<path class="ln" stroke="${["var(--acc)","var(--fg)","var(--mute)"][k]}" d="M${s.map((v,i)=>`${X(i)},${Y(v)}`).join("L")}"/>`).join("");
     $("#dL").innerHTML=g;
   };
